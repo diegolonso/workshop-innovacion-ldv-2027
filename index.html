@@ -203,7 +203,7 @@ document.getElementById('gallery-save').onclick=()=>{try{localStorage.setItem('l
  function syncNav(){
   const id=currentSection(),idx=routeIdsNav.findIndex(i=>'modulo'+i===id);
   const isPlanner=id==='planeador';
-  planner.setAttribute('aria-current',isPlanner?'page':'false');training.setAttribute('aria-current',isPlanner?'false':'page');
+  planner.setAttribute('aria-current',isPlanner?'page':'false');training.setAttribute('aria-current',(!isPlanner&&id!=='mision')?'page':'false');missionLink.setAttribute('aria-current',id==='mision'?'page':'false');
   const label=$('ldv-current-stop');if(label)label.textContent=isPlanner?'Estás en Mi Planeador Inteligente':idx>=0?'Mi formación · Módulo '+idx+' de 5 · '+moduleNames[idx]:'Mi formación · '+(sectionNames[id]||'Ruta del docente');
   const select=bar.querySelector('select');if(select){if(![...select.options].some(o=>o.value===id)){const opt=document.createElement('option');opt.value=id;opt.textContent=sectionNames[id]||'Mi misión curricular';select.append(opt)}select.value=id}
  }
