@@ -275,6 +275,100 @@ document.getElementById('gallery-save').onclick=()=>{try{localStorage.setItem('l
  draw();
 })();
 
+/* Secuencia curricular articulada: M0 → misión → M1–M5 → cierre → planeador */
+(function(){
+ const $=id=>document.getElementById(id);
+ const route=[0,1,2,3,4,8];
+ const missionFields=['grado','area','periodo','contenido','competencia','reto'];
+ function missionData(){try{return JSON.parse(localStorage.getItem('ldv27-mision')||'{}')}catch(e){return {}}}
+ function missionReady(){const d=missionData();return missionFields.every(k=>typeof d[k]==='string'&&d[k].trim().length>0)}
+ function missionSummary(){const d=missionData();return [d.grado,d.area,d.contenido].filter(Boolean).join(' · ')}
+ function makeLink(href,label){const a=document.createElement('a');a.href=href;a.textContent=label;return a}
+ const routeRoot=$('ruta'),modules=$('modules');
+ if(routeRoot&&modules){
+  const card=document.createElement('div');card.className='mission-next';card.id='ldv-mission-step';
+  card.innerHTML='<strong>📘 Paso 2 · Mi misión curricular</strong><p>Después de reflexionar en el Módulo 0, define el contenido, la competencia y el reto que desarrollarás en los siguientes módulos.</p><p id="ldv-mission-step-status" aria-live="polite"></p>';
+  card.append(makeLink('#mision','Abrir o continuar mi misión curricular →'));
+  const moduleCards=[...modules.children];
+  if(moduleCards[0])moduleCards[0].after(card);else modules.append(card);
+  const oldMission=routeRoot.querySelector('.mission-next:not(#ldv-mission-step)');
+  if(oldMission&&oldMission.textContent.includes('Mi misión curricular'))oldMission.remove();
+  const first=moduleCards[0]?.querySelector('small');if(first)first.textContent='PASO 1 · MÓDULO 0';
+  for(let i=1;i<moduleCards.length;i++){
+   const small=moduleCards[i].querySelector('small');
+   if(small)small.textContent='PASO '+(i+2)+' · MÓDULO '+i;
+  }
+ }
+ const m0=$('modulo0'),m1=$('modulo1'),mission=$('mision');
+ if(m0){
+  const footer=m0.querySelector('.ldv-module-footer');
+  const next=footer?.querySelector('a:last-child');
+  if(next){next.href='#mision';next.textContent='Paso siguiente: Mi misión curricular →'}
+ }
+ if(mission){
+  const footer=document.createElement('nav');footer.className='ldv-module-footer';footer.setAttribute('aria-label','Continuar mi ruta curricular');
+  footer.append(makeLink('#modulo0','← Módulo 0'),Object.assign(document.createElement('span'),{textContent:'Paso 2 · Misión curricular'}),makeLink('#modulo1','Módulo 1 · Copilot →'));
+  mission.append(footer);
+ }
+ if(m1){
+  const footer=m1.querySelector('.ldv-module-footer');
+  const back=footer?.querySelector('a:first-child');
+  if(back){back.href='#mision';back.textContent='← Mi misión curricular'}
+ }
+ const stepNames=['Módulo 0','Mi misión curricular','Módulo 1','Módulo 2','Módulo 3','Módulo 4','Módulo 5','Proyecto integrador','Mi Planeador Inteligente'];
+ const steps=['modulo0','mision','modulo1','modulo2','modulo3','modulo4','modulo8','desafio-final','planeador'];
+ const status=document.createElement('p');status.className='note';status.id='ldv-sequence-status';status.setAttribute('aria-live','polite');
+ if(routeRoot){const h=routeRoot.querySelector('h2');h?.after(status)}
+ function completed0(){try{return moduleDone(0)}catch(e){return false}}
+ function refresh(){
+  const ready=missionReady(),done0=completed0();
+  const label=$('ldv-mission-step-status');
+  if(label)label.textContent=ready?'✓ Misión guardada: '+missionSummary():'Pendiente: registra grado, área, período, contenido, competencia y reto; después guarda la misión.';
+  if(status)status.textContent='Ruta pedagógica: Módulo 0 → Mi misión curricular → Módulos 1–5 → Proyecto integrador → Mi Planeador Inteligente.';
+  const next=mission?.querySelector('.ldv-module-footer a:last-child');
+  if(next){next.setAttribute('aria-disabled',String(!ready));next.title=ready?'Continuar con Copilot':'Guarda primero tu misión curricular'}
+ }
+ const save=$('mc-save');
+ if(save)save.addEventListener('click',()=>{refresh();if(missionReady()){const info=$('mc-status');if(info)info.textContent='✓ Misión guardada. Ya puedes continuar al Módulo 1 y reutilizar tus datos curriculares.'}});
+ const nav=document.querySelector('.ldv-nav-bar select');
+ function requiredBefore(target){
+  if(target==='mision')return completed0()?null:'modulo0';
+  const index=route.findIndex(i=>'modulo'+i===target);
+  if(index>0){if(!completed0())return 'modulo0';if(!missionReady())return 'mision';for(let j=1;j<index;j++)if(!moduleDone(route[j]))return 'modulo'+route[j]}
+  if(target==='desafio-final'){if(!completed0())return 'modulo0';if(!missionReady())return 'mision';for(let j=1;j<route.length;j++)if(!moduleDone(route[j]))return 'modulo'+route[j]}
+  return null;
+ }
+ let warning=null;
+ function showWarning(dest){
+  const target=$(dest);if(!target)return;
+  if(warning)warning.remove();
+  warning=document.createElement('p');warning.className='guided-alert';warning.setAttribute('role','status');
+  warning.textContent=dest==='mision'?'Completa primero el Módulo 0 para iniciar tu misión curricular.':dest==='modulo0'?'Comienza por el Módulo 0: tu reflexión inicial.':'Guarda tu misión curricular antes de avanzar a Copilot. Los datos se reutilizarán en los siguientes módulos.';
+  target.querySelector('h2')?.after(warning);
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const target=a.getAttribute('href').slice(1);
+  if(target==='planeador')return; // El planeador permanece accesible para el trabajo cotidiano.
+  const missing=requiredBefore(target);
+  if(missing){e.preventDefault();e.stopImmediatePropagation();showWarning(missing);location.hash=missing;if(location.hash==='#'+missing)$(missing)?.scrollIntoView({block:'start',behavior:'smooth'})}
+ },true);
+ if(nav)nav.addEventListener('change',e=>{
+  const missing=requiredBefore(e.target.value);
+  if(missing){e.stopImmediatePropagation();showWarning(missing);nav.value=missing;location.hash=missing}
+ },true);
+ // Permite abrir enlaces compartidos, pero redirige si la secuencia previa está pendiente.
+ function checkHash(){
+  const target=location.hash.slice(1);if(!target||target==='planeador'||target==='ruta'||target==='insignias')return;
+  const missing=requiredBefore(target);
+  if(missing&&target!==missing){showWarning(missing);history.replaceState(null,'','#'+missing);window.dispatchEvent(new HashChangeEvent('hashchange'))}
+ }
+ // No interferir con la restauración inicial de la misión ni con el modo de pantalla.
+ window.addEventListener('hashchange',checkHash);
+ refresh();
+ setTimeout(checkHash,100);
+})();
+
 /* Pantallas exclusivas: nunca revelar el curso mediante scroll desde el planeador. */
 (function(){
  const sections=[...document.querySelectorAll('main > section[id]')];
