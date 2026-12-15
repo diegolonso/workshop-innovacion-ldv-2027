@@ -11,7 +11,7 @@ header{padding-top:18px;padding-bottom:75px;background:linear-gradient(125deg,#1
 
 .mission-card{transition:border-color .2s,box-shadow .2s}.mission-card[open]{border-color:#527fbd;box-shadow:0 6px 18px #193e7418}.mission-card.mission-complete{border-color:#3c9170;background:#f3fbf6}.mission-card .module-body p{margin-bottom:12px}.mission-next{margin-top:22px;border-radius:15px;padding:20px;background:#edf5ff;border:1px solid #c5d9f4}.mission-next p{margin:8px 0}.mission-next a{font-weight:750;color:#164987}.dua-reference{margin:18px 0 22px;border:1px solid #b6cde9;border-radius:15px;background:#f7faff;padding:14px}.dua-reference summary{cursor:pointer;color:#143c78;font-weight:800;font-size:1.05rem}.dua-reference-scroll{overflow-x:auto}.dua-reference-table{width:100%;border-collapse:collapse;margin:12px 0;min-width:580px}.dua-reference-table th,.dua-reference-table td{padding:15px;text-align:left;border:1px solid #b8c7df;vertical-align:middle}.dua-reference-table thead th{background:#092b64;color:white}.dua-reference-table tbody tr:nth-child(1) th{background:#fff0bb}.dua-reference-table tbody tr:nth-child(2) th{background:#bdf5df}.dua-reference-table tbody tr:nth-child(3) th{background:#e3d2fb}.dua-reference-table tbody td{background:white;font-weight:650}/* Navegación guiada LDV */
 .ldv-nav-bar{position:sticky;top:0;z-index:40;background:#102957f2;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;box-shadow:0 4px 18px #071b3740}.ldv-nav-bar a{color:#fff;text-decoration:none;font-weight:700}.ldv-nav-bar select{max-width:310px;min-width:165px;padding:9px;border-radius:9px;border:1px solid #a9c3ec;background:#fff;color:#142c52}.ldv-nav-bar .ldv-nav-label{font-size:.88rem;flex:1;min-width:150px}.ldv-module-footer{margin-top:26px;border-top:1px solid #cbd9eb;padding-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.ldv-module-footer a{display:inline-block;padding:10px 13px;border:1px solid #b5c8e3;border-radius:10px;color:#16447d;text-decoration:none;font-weight:700}.ldv-module-footer a:last-child{background:#194b91;color:white}.ldv-module-footer span{font-size:.86rem;color:#49617e}html{scroll-padding-top:95px}section[id]{scroll-margin-top:95px}@media(max-width:600px){.ldv-nav-bar{gap:8px}.ldv-nav-bar select{width:100%;max-width:none}.ldv-nav-bar .ldv-nav-label{min-width:100%;font-size:.8rem}}
-</style></head>
+</style><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script></head>
 <body><header><nav><a class="brand" href="https://colegioldv.net.co/" target="_blank" rel="noopener" aria-label="Sitio oficial del Colegio Bilingüe Leonardo Da Vinci"><img src="https://colegioldv.net.co/wp-content/uploads/elementor/thumbs/logotrasp-q5ebpx6vxckn0ibdqdf7e0eqj8pccsuzuqt937gijs.png" alt="Escudo del Colegio Bilingüe Leonardo Da Vinci"><strong>LDV · INNOVACIÓN 2027</strong></a><div><a href="#ruta">Inicio y módulos</a><a href="#mision">Mi misión curricular</a><a href="#desafio-final">Desafío final</a><a href="#galeria">Galería LDV</a><a href="#bitacora">Bitácora</a><a href="#insignias">Insignias</a></div></nav><div class="hero-layout"><div class="hero-copy"><span class="hero-eyebrow">WORKSHOP · INNOVACIÓN PEDAGÓGICA 2027</span><h1>Transformar la enseñanza, inspirar el aprendizaje.</h1><p>Una experiencia de formación docente interactiva, inclusiva y gamificada del <a class="school-link" href="https://colegioldv.net.co/" target="_blank" rel="noopener">Colegio Bilingüe Leonardo Da Vinci</a>.</p><span class="pill">Microsoft Copilot · Plickers · Metodologías activas</span><div class="hero-actions"><a class="hero-button" href="#ruta">Explorar módulos ↓</a><a class="hero-outline" href="#galeria">Galería de innovación</a></div></div><div class="hero-photo" role="img" aria-label="Vista aérea de las instalaciones del Colegio Bilingüe Leonardo Da Vinci"><span class="hero-photo-label">Nuestro colegio · El lugar donde innovamos</span></div></div></header>
 <main><section class="panel" id="ruta"><div class="kicker">Tu recorrido</div><h2>Ruta del Docente Innovador</h2><p>Explora los nueve módulos de la ruta. Despliega cada tarjeta para conocer su propósito y acceder directamente a sus actividades.</p><p id="module-progress-text" class="module-progress-text" aria-live="polite">0 de 9 módulos completados</p><div class="module-progress-track" aria-hidden="true"><div id="module-progress-fill"></div></div><div id="modules" class="grid"></div><div class="mission-next"><strong>🌟 Tu desafío transversal STEM+</strong><p>Conecta los aprendizajes de los módulos y diseña una experiencia interdisciplinaria para obtener la insignia Maestro Transformador STEM+.</p><a href="#stemplus">Ir al desafío STEM+ →</a> · <a href="#insignias">Ver mis insignias →</a></div></section>
 <section class="panel" id="modulo0"><div class="kicker">Módulo 0 · Punto de partida</div><h2>¿Por qué innovar?</h2><p>Una reflexión colectiva sobre las prácticas pedagógicas que queremos transformar.</p><div id="tabs" class="steps" role="tablist" aria-label="Etapas del módulo"></div><div id="stage" class="content" role="tabpanel" aria-live="polite"></div></section>
@@ -44,7 +44,45 @@ function render(){updateModuleProgress();const n=visited.size+(saved?1:0),done=v
 
 function stage(i){visited.add(i);try{localStorage.setItem('ldv27-visited',JSON.stringify([...visited]))}catch(e){}document.querySelector('#tabs').innerHTML=stages.map((s,j)=>'<button role="tab" aria-selected="'+(i===j)+'" data-i="'+j+'">'+(j+1)+'. '+s[0]+'</button>').join('');document.querySelector('#stage').innerHTML=stages[i][1];document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>stage(Number(b.dataset.i)));render()}
 function safeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function printPDF(title,sections){const w=window.open('','_blank');if(!w){alert('Permite las ventanas emergentes para generar el PDF.');return}const body=sections.map(([name,value])=>'<section><h2>'+safeHTML(name)+'</h2><div class="value">'+safeHTML(value||'Sin diligenciar')+'</div></section>').join('');w.document.open();w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>'+safeHTML(title)+'</title><style>@page{size:A4;margin:18mm}body{font:11pt/1.5 Arial,sans-serif;color:#142641}header{border-bottom:3px solid #148fd1;padding-bottom:14px;margin-bottom:24px}header small{color:#2372ae;font-weight:bold;letter-spacing:1px}h1{font-size:22pt;margin:8px 0}h2{font-size:11pt;color:#174b91;margin:0 0 7px}section{break-inside:avoid;margin-bottom:16px;padding:10px 0;border-bottom:1px solid #e2e8f0}.value{white-space:pre-wrap;overflow-wrap:anywhere}footer{font-size:9pt;color:#65748a;margin-top:28px}@media screen{body{max-width:760px;margin:40px auto;padding:24px;background:#fff}}@media print{button{display:none}}</style></head><body><header><small>COLEGIO BILINGÜE LEONARDO DA VINCI · WORKSHOP 2027</small><h1>'+safeHTML(title)+'</h1><p>Ruta del Docente Innovador · Registro de trabajo pedagógico</p></header>'+body+'<footer>Documento generado por el docente desde la plataforma del Workshop LDV 2027. No constituye certificación institucional.</footer><p><button onclick="window.print()">Imprimir / Guardar como PDF</button></p></body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),400)}
+function printPDF(title,sections){
+  const PDF=window.jspdf&&window.jspdf.jsPDF;
+  if(!PDF){alert('No se pudo cargar el generador de PDF. Verifica tu conexión a internet y vuelve a intentarlo.');return}
+  try{
+    const doc=new PDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const margin=18,pageW=210,pageH=297,usable=pageW-2*margin;
+    let y=22;
+    const ensure=(height)=>{if(y+height>pageH-21){doc.addPage();y=20}};
+    const drawText=(value,fontSize,color,bold,spacing)=>{
+      doc.setFont('helvetica',bold?'bold':'normal');
+      doc.setFontSize(fontSize);doc.setTextColor(...color);
+      const clean=String(value==null?'':value).replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+      const lines=doc.splitTextToSize(clean,usable);
+      const lineH=fontSize*0.43+1.4;
+      for(const line of lines){ensure(lineH);doc.text(line||' ',margin,y);y+=lineH}
+      y+=spacing||0;
+    };
+    doc.setFillColor(17,49,103);doc.rect(0,0,pageW,12,'F');
+    drawText('COLEGIO BILINGÜE LEONARDO DA VINCI · WORKSHOP 2027',9,[24,79,146],true,6);
+    drawText(title,19,[18,42,82],true,5);
+    drawText('Ruta del Docente Innovador · Registro de trabajo pedagógico',10,[80,97,119],false,8);
+    doc.setDrawColor(206,220,237);doc.line(margin,y-3,pageW-margin,y-3);
+    for(const item of sections){
+      const name=Array.isArray(item)?item[0]:'Sección';
+      const value=Array.isArray(item)?item[1]:'';
+      ensure(17);
+      drawText(name,11,[24,75,145],true,2);
+      drawText(value||'Sin diligenciar',10,[32,48,70],false,6);
+      ensure(4);doc.setDrawColor(227,234,243);doc.line(margin,y-3,pageW-margin,y-3);
+    }
+    ensure(18);
+    drawText('Documento generado por el docente desde la plataforma del Workshop LDV 2027. No constituye certificación institucional.',8,[102,116,138],false,2);
+    const total=doc.getNumberOfPages();
+    for(let p=1;p<=total;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(111,127,149);doc.text('Página '+p+' de '+total,pageW-margin,pageH-12,{align:'right'})}
+    const file=String(title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,90)||'documento-ldv';
+    doc.save(file+'.pdf');
+  }catch(error){console.error('Error al generar PDF',error);alert('No se pudo generar el PDF. Inténtalo de nuevo.')}
+}
+
 document.querySelector('#save').onclick=()=>{const v=document.querySelector('#reflection').value;saved=v.trim().length>=20;try{localStorage.setItem('ldv27-reflection',v);localStorage.setItem('ldv27-saved',String(saved))}catch(e){}document.querySelector('#status').textContent=saved?'Compromiso guardado. ¡Tu progreso se ha actualizado!':'Escribe al menos 20 caracteres para completar el reto.';render()};
 document.querySelector('#download').onclick=()=>printPDF('Mi compromiso de innovación', [['Compromiso docente',document.querySelector('#reflection').value]]);
 document.querySelector('#certificate').onclick=()=>printPDF('Mi registro de insignias', [['Pensador crítico',visited.size===6&&saved?'Obtenida':'Pendiente'],['Etapas del módulo 0',visited.size+' de 6'],['Estado','Registro local no certificado']]);
