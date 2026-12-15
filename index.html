@@ -151,7 +151,7 @@ document.getElementById('gallery-save').onclick=()=>{try{localStorage.setItem('l
  const tabs=document.createElement('div');tabs.className='ldv-switch';tabs.setAttribute('aria-label','Espacios principales');
  const training=document.createElement('a');training.href='#ruta';training.textContent='🎓 Mi formación';
  const planner=document.createElement('a');planner.href='#planeador';planner.textContent='📘 Mi planeador';
- tabs.append(training,planner);bar.insertBefore(tabs,bar.querySelector('.ldv-nav-label'));const missionLink=document.createElement('a');missionLink.href='#mision';missionLink.textContent='📘 Mi misión curricular';missionLink.className='ldv-mission-shortcut';bar.insertBefore(missionLink,bar.querySelector('.ldv-nav-label'));
+ tabs.append(training,planner);bar.insertBefore(tabs,bar.querySelector('.ldv-nav-label'));const missionLink=document.createElement('a');missionLink.href='#mision';missionLink.textContent='📘 Mi misión curricular';missionLink.className='ldv-mission-shortcut';bar.insertBefore(missionLink,tabs);
  const routeIdsNav=[0,1,2,3,4,8];
  const moduleNames=['Punto de partida','Copilot','Buscar y Biblioteca','Enseñar','Estudiar y aprender','Plickers'];
  const sectionNames={ruta:'Mi formación',planeador:'Mi Planeador Inteligente',mision:'Mi misión curricular','desafio-final':'Proyecto integrador',stemplus:'Desafío STEM+',galeria:'Galería de Innovación',insignias:'Mis insignias'};
