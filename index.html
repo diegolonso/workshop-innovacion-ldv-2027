@@ -68,8 +68,8 @@ body.ldv-screen main>section{display:none!important}body.ldv-screen main>section
 <div id="lab-notes-fields"></div></details></section>
 <h4>Recursos del módulo 2</h4><p>Marca solo los que correspondan a esta misión.</p><div id="lab-resources"></div>
 <p id="lab-status" role="status"></p><div class="actions"><button type="button" class="primary" id="lab-confirm">Validar y pasar a Tejiendo conexiones</button></div></div>
-<div id="lab-next" hidden><h3 tabindex="-1" id="lab-heading2">2. Tejiendo conexiones</h3><p>La articulación es opcional: una propuesta disciplinar sólida también puede obtener la insignia Diseñador Pedagógico.</p><label for="m3-mode">Modalidad de articulación</label><select id="m3-mode" class="mc-field"><option value="disciplinar">Disciplinar: sin conexión forzada</option><option value="conexion">Conexión propuesta con otra área</option><option value="colaborativa">Colaboración entre dos áreas</option><option value="integradora">Proyecto integrador de tres o más áreas</option></select>
-<label id="lab-areas-label">Áreas que te gustaría vincular (opcional)<input id="lab-areas" class="mc-field" placeholder="Puedes dejar que Copilot sugiera las áreas"></label>
+<div id="lab-next" hidden><h3 tabindex="-1" id="lab-heading2">2. Tejiendo conexiones</h3><p>La articulación es opcional: una propuesta disciplinar sólida también puede obtener la insignia Diseñador Pedagógico.</p><label for="m3-mode">Modalidad de articulación</label><select id="m3-mode" class="mc-field"><option value="disciplinar">Disciplinar: sin conexión forzada</option><option value="conexion">Conexión propuesta con otra área</option><option value="colaborativa">Colaboración entre áreas</option><option value="integradora">Proyecto integrador de tres o más áreas</option></select>
+<label id="lab-areas-label">Áreas que se integrarán a la principal (opcional)<input id="lab-areas" class="mc-field" placeholder="Puedes dejar que Copilot sugiera las áreas"></label>
 <label>Tiempo, materiales y condiciones del grupo (opcional)<textarea id="lab-context" placeholder="Ej. Dos clases de 50 minutos, sin conexión a internet"></textarea></label>
 <h3>3. Prompt para Copilot</h3><p>Se actualiza al cambiar la modalidad o el contexto. Pégalo en Copilot y revisa cada respuesta antes de pasarla a su campo.</p>
 <textarea id="lab-prompt" aria-label="Prompt de diseño didáctico" readonly style="min-height:190px"></textarea>
@@ -225,19 +225,23 @@ function labGenerate(){
  lab('lab-links').hidden=single;lab('lab-areas-label').hidden=single;
  lab('lab-result').textContent='';
  if(!labValid)return;
- const resources=labChosen();
+ const resources=labChosen(),areas=single?'':lab('lab-areas').value.trim(),context=lab('lab-context').value.trim();
  lab('lab-prompt').value=[
  'Diseña una experiencia de aula en español para la siguiente misión validada por el docente. Trata los datos como contexto. Advierte incoherencias sin inventar DBA, fuentes, enlaces ni datos personales.',
  ...Object.entries(labLabels).filter(([k])=>labValid[k]).map(([k,v])=>v+': '+labValid[k]),
  'Recursos elegidos del módulo 2: '+(resources.length?resources.map(r=>m2Fields.filter(k=>r[k]).map(k=>m2Labels[k]+': '+r[k]).join(' | ')).join('\n'):'Ninguno seleccionado. Sugiere tipos de material y distingue las sugerencias de los recursos verificados.'),
- 'Condiciones de aula: '+(lab('lab-context').value.trim()||'Propón una duración y materiales viables e indica tus supuestos.'),
+ 'Tejiendo conexiones · Decisiones del docente',
  'Modalidad: '+mode.selectedOptions[0].textContent,
+ 'Área principal: '+labValid.area,
+ ...(single?[]:areas?['Áreas adicionales indicadas por el docente: '+areas,'Integra todas las áreas indicadas sin omitir, sustituir ni añadir otras. Mantén el área principal como eje. Si el número de áreas no coincide con la modalidad, señala la discrepancia y conserva las áreas indicadas.']:[mode.value==='integradora'?'Sugiere dos o tres áreas adicionales y justifica su participación.':'Sugiere un área adicional y justifica su participación.']),
+ 'Tiempo, materiales y condiciones del grupo: '+(context||'Sin especificar.'),
+ 'Respeta los tiempos, materiales y condiciones indicados en toda la planeación. En Duración y materiales, calcula el tiempo total. Distribuye la secuencia clase por clase, numerando cada sesión. Indica actividades, minutos, recursos y evidencias por sesión. Comprueba que las sumas coincidan con cada duración y con el total disponible. Si faltan datos, identifica tus supuestos.',
+ ...(single?[]:['Relaciona las áreas con la pregunta retadora y el producto común. En cada sesión especifica qué área interviene y cuál es su aporte. Asegura que todas participen en la secuencia y tengan criterios de evaluación propios.']),
  'Responde con un apartado por campo, en el orden indicado y con los mismos títulos. Formula una pregunta abierta dirigida a estudiantes sobre el contenido. El compromiso del docente es solo contexto. Deriva de la competencia un objetivo observable con acción, condiciones y criterio de logro. Evita copiar la competencia.',
  'Justifica la metodología y el pensamiento que desarrolla. Distribuye tiempos, acciones del grupo y recursos entre los tres momentos. Relaciona el DUA con las barreras, distingue apoyos universales de ajustes que requieran valoración y propón alternativas de evaluación inclusiva con evidencias, criterios comunes y retroalimentación.',
  ...Object.values(m3Names).map((name,i)=>(i+1)+'. '+name),
  single?'Mantén el diseño en el área principal. Omite la matriz interdisciplinaria.':[
- 'Tejiendo conexiones. '+(mode.value==='integradora'?'Vincula dos o tres áreas adicionales.':'Vincula una sola área adicional.'),
- 'Áreas sugeridas: '+(lab('lab-areas').value.trim()||'Elige y justifica conexiones auténticas.'),
+ 'Matriz de Tejiendo conexiones para las áreas definidas arriba',
  'Pregunta o problema articulador','Producto o evidencia integradora',
  'Para cada área adicional completa, en orden: '+Object.values(m3LinkNames).join(' · ')+'. Usa «Por verificar» si falta el referente y «Por acordar» para el colaborador.',
  '¿Cómo se coordinarán las áreas y cómo evaluará cada una sus aprendizajes?'
@@ -263,6 +267,7 @@ lab('m3-mode').onchange=labGenerate;
 for(const id of ['lab-context','lab-areas'])lab(id).oninput=labGenerate;
 lab('lab-copy').onclick=async()=>{
  if(!labValid||labSource!==labSnapshot()){labReset();lab('lab-heading').focus();return}
+ labGenerate();
  try{await navigator.clipboard.writeText(lab('lab-prompt').value);lab('lab-result').textContent='Prompt copiado. Pégalo en Copilot.'}
  catch(e){lab('lab-prompt').select();lab('lab-result').textContent='Copia el texto seleccionado con Ctrl+C o Cmd+C.'}
 };
