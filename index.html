@@ -225,26 +225,57 @@ document.querySelector('#certificate').onclick=()=>{
  if(!PDF){alert('No se pudo cargar el generador de PDF. Comprueba tu conexión e inténtalo de nuevo.');return}
  try{
   const pdf=new PDF({orientation:'landscape',unit:'mm',format:'a4'}),w=297,h=210;
-  pdf.setFillColor(15,46,101);pdf.rect(0,0,w,h,'F');
-  pdf.setDrawColor(221,180,74);pdf.setLineWidth(1.2);pdf.roundedRect(10,10,w-20,h-20,3,3,'S');
-  pdf.setDrawColor(126,168,224);pdf.setLineWidth(.35);pdf.roundedRect(15,15,w-30,h-30,2,2,'S');
-  pdf.setTextColor(234,195,94);pdf.setFont('helvetica','bold');pdf.setFontSize(12);
-  pdf.text('COLEGIO BILINGÜE LEONARDO DA VINCI',w/2,32,{align:'center'});
-  pdf.setTextColor(255,255,255);pdf.setFontSize(27);pdf.text('CERTIFICADO DE PARTICIPACIÓN',w/2,56,{align:'center'});
-  pdf.setFont('helvetica','normal');pdf.setFontSize(12);pdf.text('Se reconoce la participación de',w/2,72,{align:'center'});
-  pdf.setTextColor(247,210,111);pdf.setFont('helvetica','bold');
-  let fs=25;while(fs>14&&pdf.getTextWidth(name)>245){fs-=1;pdf.setFontSize(fs)}pdf.setFontSize(fs);
-  pdf.text(name,w/2,93,{align:'center'});
-  pdf.setDrawColor(221,180,74);pdf.line(57,100,240,100);
-  pdf.setTextColor(255,255,255);pdf.setFont('helvetica','normal');pdf.setFontSize(12);
-  pdf.text('en el Workshop de Innovación Pedagógica LDV 2027',w/2,115,{align:'center'});
-  pdf.setFontSize(10);pdf.text('Ruta del Docente Innovador: seis módulos y seis insignias desbloqueadas',w/2,128,{align:'center'});
-  pdf.text('Innovación pedagógica · Inteligencia artificial · Inclusión · Evaluación formativa',w/2,138,{align:'center'});
-  pdf.setTextColor(232,196,107);pdf.setFontSize(10);
-  pdf.text('Fecha de emisión: '+new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'}),w/2,158,{align:'center'});
-  pdf.setTextColor(215,226,242);pdf.setFontSize(8);
-  pdf.text('Generado a partir del progreso almacenado localmente en el navegador del participante.',w/2,175,{align:'center'});
-  pdf.text('Constancia de participación autogenerada · Sin validación institucional centralizada',w/2,182,{align:'center'});
+  const navy=[13,39,88],blue=[18,102,191],gold=[219,167,43],ink=[13,29,67];
+  // Diseño horizontal institucional: papel claro, esquinas azules, bordes dorados.
+  pdf.setFillColor(249,252,255);pdf.rect(0,0,w,h,'F');
+  pdf.setFillColor(...navy);pdf.triangle(0,0,116,0,0,38,'F');pdf.triangle(w,h,w-92,h,w,h-41,'F');
+  pdf.setFillColor(...blue);pdf.triangle(0,0,87,0,0,28,'F');pdf.triangle(w,h,w-64,h,w,h-28,'F');
+  pdf.setFillColor(231,241,252);pdf.triangle(0,155,0,h,98,h,'F');pdf.triangle(w,0,w-76,0,w,52,'F');
+  pdf.setDrawColor(...gold);pdf.setLineWidth(1.05);pdf.roundedRect(7,7,w-14,h-14,2,2,'S');
+  pdf.setDrawColor(231,196,115);pdf.setLineWidth(.3);pdf.roundedRect(10,10,w-20,h-20,1,1,'S');
+  // Emblema gráfico LDV, sin suplantar un sello institucional autenticado.
+  pdf.setFillColor(...blue);pdf.setDrawColor(...gold);pdf.setLineWidth(.85);pdf.circle(39,33,17,'FD');
+  pdf.setDrawColor(255,255,255);pdf.setLineWidth(.9);pdf.circle(39,33,13,'S');
+  pdf.setFont('helvetica','bold');pdf.setFontSize(16);pdf.setTextColor(255,255,255);pdf.text('LDV',39,37,{align:'center'});
+  pdf.setTextColor(...ink);pdf.setFontSize(17);pdf.text('Colegio Bilingüe',w/2,25,{align:'center'});
+  pdf.text('Leonardo Da Vinci',w/2,34,{align:'center'});
+  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.text('Otorga el presente',w/2,45,{align:'center'});
+  pdf.setFillColor(251,219,127);pdf.roundedRect(65,49,167,18,5,5,'F');
+  pdf.setDrawColor(...gold);pdf.setLineWidth(.55);pdf.roundedRect(65,49,167,18,5,5,'S');
+  pdf.setTextColor(...ink);pdf.setFont('times','bold');pdf.setFontSize(24);pdf.text('CERTIFICADO',w/2,62,{align:'center'});
+  pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.text('de Participación',w/2,76,{align:'center'});
+  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.text('a:',w/2,85,{align:'center'});
+  pdf.setFont('times','bolditalic');pdf.setTextColor(...ink);
+  let fs=23;pdf.setFontSize(fs);while(fs>13&&pdf.getTextWidth(name)>210){fs--;pdf.setFontSize(fs)}
+  pdf.text(name,w/2,100,{align:'center'});
+  pdf.setDrawColor(...gold);pdf.setLineWidth(.65);pdf.line(54,105,243,105);
+  pdf.setFont('helvetica','normal');pdf.setFontSize(10.5);pdf.text('Por haber completado los seis módulos del',w/2,115,{align:'center'});
+  pdf.setFont('helvetica','bold');pdf.setFontSize(15);pdf.text('Workshop de Innovación Pedagógica LDV 2027',w/2,125,{align:'center'});
+  pdf.setFont('helvetica','normal');pdf.setFontSize(9.2);
+  pdf.text('Formación en innovación, inteligencia artificial, metodologías activas,',w/2,133,{align:'center'});
+  pdf.text('inclusión y evaluación formativa.',w/2,138,{align:'center'});
+  // Las seis insignias reales obtenidas por el docente.
+  const badges=[
+   ['Pensador','crítico',[112,51,167],'PC'],
+   ['Explorador','IA',[28,110,195],'IA'],
+   ['Curador','digital',[28,145,94],'CD'],
+   ['Diseñador','pedagógico',[230,127,30],'DP'],
+   ['Guía del','aprendizaje',[202,61,127],'GA'],
+   ['Evaluador','innovador',[99,61,154],'EI']
+  ];
+  badges.forEach((badge,i)=>{
+   const x=52+i*38.6,y=159,c=badge[2],r=14.5;
+   pdf.setFillColor(...c);pdf.setDrawColor(...gold);pdf.setLineWidth(.7);
+   const pts=[];for(let j=0;j<6;j++){const t=Math.PI/3*j-Math.PI/6;pts.push([x+r*Math.cos(t),y+r*Math.sin(t)])}
+   for(let j=1;j<6;j++)pdf.triangle(pts[0][0],pts[0][1],pts[j][0],pts[j][1],pts[(j+1)%6][0],pts[(j+1)%6][1],'F');
+   for(let j=0;j<6;j++)pdf.line(pts[j][0],pts[j][1],pts[(j+1)%6][0],pts[(j+1)%6][1]);
+   pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.text(badge[3],x,y-3,{align:'center'});
+   pdf.setFontSize(7.3);pdf.text(badge[0],x,y+3.3,{align:'center'});pdf.text(badge[1],x,y+7.5,{align:'center'});
+  });
+  pdf.setTextColor(...ink);pdf.setFont('helvetica','normal');pdf.setFontSize(9.5);
+  pdf.text('Fecha de emisión: '+new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'}),w/2,185,{align:'center'});
+  pdf.setTextColor(81,94,112);pdf.setFontSize(6.8);
+  pdf.text('Constancia autogenerada según avances locales del navegador. Sin validación institucional centralizada.',w/2,194,{align:'center'});
   pdf.save('Participacion_Workshop_LDV_2027.pdf');
  }catch(err){alert('No se pudo generar el certificado: '+err.message)}
 };
