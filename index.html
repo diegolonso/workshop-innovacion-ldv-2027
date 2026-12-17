@@ -228,11 +228,27 @@ document.querySelector('#certificate').onclick=async()=>{
   // Cargar el mismo escudo institucional utilizado en la portada.
   const logoSrc=document.querySelector('nav .brand img')?.src||document.querySelector('img[alt="Escudo del Colegio Bilingüe Leonardo Da Vinci"]')?.src;
   if(!logoSrc)throw new Error('No se encontró el escudo institucional en la página.');
-  const officialLogo=await new Promise((resolve,reject)=>{
-   const img=new Image();img.crossOrigin='anonymous';
-   img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);resolve(cv.toDataURL('image/png'))}catch(e){reject(e)}};
-   img.onerror=()=>reject(new Error('No fue posible cargar el escudo institucional.'));img.src=logoSrc;
-  });
+  // Primero archivo local (si se publica), luego dos rutas CORS para la imagen oficial.
+  const logoUrls=[
+   new URL('escudo-ldv.webp',location.href).href,
+   'https://wsrv.nl/?url='+encodeURIComponent(logoSrc)+'&w=400&output=png',
+   'https://images.weserv.nl/?url='+encodeURIComponent(logoSrc)+'&w=400&output=png',
+   logoSrc
+  ];
+  async function loadLogo(url){
+   return await new Promise((resolve,reject)=>{
+    const img=new Image();img.crossOrigin='anonymous';
+    const timeout=setTimeout(()=>{img.src='';reject(new Error('Tiempo de espera agotado'))},7000);
+    img.onload=()=>{clearTimeout(timeout);try{
+     const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+     cv.getContext('2d').drawImage(img,0,0);resolve(cv.toDataURL('image/png'));
+    }catch(e){reject(e)}};
+    img.onerror=()=>{clearTimeout(timeout);reject(new Error('Imagen no accesible'))};img.src=url;
+   });
+  }
+  let officialLogo=null;
+  for(const url of logoUrls){try{officialLogo=await loadLogo(url);break}catch(e){}}
+  if(!officialLogo)throw new Error('El navegador no logró cargar el escudo. Actualiza la página e inténtalo de nuevo.');
   const pdf=new PDF({orientation:'landscape',unit:'mm',format:'a4'}),w=297,h=210;
   const navy=[12,39,87],gold=[211,158,43],ink=[10,34,77];
   const txt=(value,x,y,size=12,opts={})=>{pdf.setFont(opts.font||'helvetica',opts.bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...(opts.color||ink));pdf.text(value,x,y,{align:opts.align||'center',maxWidth:opts.maxWidth||270})};
