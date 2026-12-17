@@ -306,8 +306,6 @@ document.querySelector('#certificate').onclick=async()=>{
    txt(badge[0],x,y+3,7.8,{bold:true,color:[255,255,255]});
    txt(badge[1],x,y+8,7.8,{bold:true,color:[255,255,255]});
   });
-  // Laureles geométricos discretos.
-  [24,273].forEach((cx,side)=>{pdf.setDrawColor(...gold);pdf.setLineWidth(.65);pdf.line(cx,170,cx+(side?-7:7),143);for(let j=0;j<4;j++){const yy=147+j*6;pdf.setFillColor(...gold);pdf.ellipse(cx+(side?-3:3),yy,2.5,1.3,'F')}});
   txt('Fecha de expedición: '+new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'}),w/2,181,10);
   txt('Colegio Bilingüe Leonardo Da Vinci · Workshop de Innovación Pedagógica',w/2,190,8,{color:[79,97,124]});
   pdf.save('Participacion_Workshop_LDV_2027.pdf');
