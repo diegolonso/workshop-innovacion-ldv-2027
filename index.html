@@ -217,7 +217,7 @@ function printPDF(title,sections){
 
 document.querySelector('#save').onclick=()=>{const v=document.querySelector('#reflection').value;saved=v.trim().length>=20;try{localStorage.setItem('ldv27-reflection',v);localStorage.setItem('ldv27-saved',String(saved))}catch(e){}document.querySelector('#status').textContent=saved?'Compromiso guardado. ¡Tu progreso se ha actualizado!':'Escribe al menos 20 caracteres para completar el reto.';render()};
 document.querySelector('#download').onclick=()=>printPDF('Mi compromiso de innovación', [['Compromiso docente',document.querySelector('#reflection').value]]);
-document.querySelector('#certificate').onclick=()=>{
+document.querySelector('#certificate').onclick=async()=>{
  const earned=[visited.size===6&&saved,m1Complete(),m2Complete(),m3Complete(),m4Complete(),m8Complete()];
  if(!earned.every(Boolean)){alert('Primero debes desbloquear las seis insignias del Workshop.');render();return}
  const name=document.getElementById('certificate-name').value.trim().replace(/\\s+/g,' ');
@@ -225,6 +225,14 @@ document.querySelector('#certificate').onclick=()=>{
  const PDF=window.jspdf&&window.jspdf.jsPDF;
  if(!PDF){alert('No se pudo cargar el generador de PDF. Comprueba tu conexión e inténtalo de nuevo.');return}
  try{
+  // Cargar el mismo escudo institucional utilizado en la portada.
+  const logoSrc=document.querySelector('nav .brand img')?.src||document.querySelector('img[alt="Escudo del Colegio Bilingüe Leonardo Da Vinci"]')?.src;
+  if(!logoSrc)throw new Error('No se encontró el escudo institucional en la página.');
+  const officialLogo=await new Promise((resolve,reject)=>{
+   const img=new Image();img.crossOrigin='anonymous';
+   img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);resolve(cv.toDataURL('image/png'))}catch(e){reject(e)}};
+   img.onerror=()=>reject(new Error('No fue posible cargar el escudo institucional.'));img.src=logoSrc;
+  });
   const pdf=new PDF({orientation:'landscape',unit:'mm',format:'a4'}),w=297,h=210;
   const navy=[13,39,88],blue=[18,102,191],gold=[219,167,43],ink=[13,29,67];
   // Diseño horizontal institucional: papel claro, esquinas azules, bordes dorados.
@@ -234,10 +242,9 @@ document.querySelector('#certificate').onclick=()=>{
   pdf.setFillColor(231,241,252);pdf.triangle(0,155,0,h,98,h,'F');pdf.triangle(w,0,w-76,0,w,52,'F');
   pdf.setDrawColor(...gold);pdf.setLineWidth(1.05);pdf.roundedRect(7,7,w-14,h-14,2,2,'S');
   pdf.setDrawColor(231,196,115);pdf.setLineWidth(.3);pdf.roundedRect(10,10,w-20,h-20,1,1,'S');
-  // Emblema gráfico LDV, sin suplantar un sello institucional autenticado.
-  pdf.setFillColor(...blue);pdf.setDrawColor(...gold);pdf.setLineWidth(.85);pdf.circle(39,33,17,'FD');
-  pdf.setDrawColor(255,255,255);pdf.setLineWidth(.9);pdf.circle(39,33,13,'S');
-  pdf.setFont('helvetica','bold');pdf.setFontSize(16);pdf.setTextColor(255,255,255);pdf.text('LDV',39,37,{align:'center'});
+  // Escudo oficial en lugar del emblema de letras LDV.
+  pdf.setFillColor(255,255,255);pdf.circle(39,33,19,'F');
+  pdf.addImage(officialLogo,'PNG',20,14,38,38);
   pdf.setTextColor(...ink);pdf.setFontSize(17);pdf.text('Colegio Bilingüe',w/2,25,{align:'center'});
   pdf.text('Leonardo Da Vinci',w/2,34,{align:'center'});
   pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.text('Otorga el presente',w/2,45,{align:'center'});
@@ -278,7 +285,7 @@ document.querySelector('#certificate').onclick=()=>{
   pdf.setTextColor(81,94,112);pdf.setFontSize(6.8);
   pdf.text('Colegio Bilingüe Leonardo Da Vinci · Workshop de Innovación Pedagógica LDV 2027',w/2,194,{align:'center'});
   pdf.save('Participacion_Workshop_LDV_2027.pdf');
- }catch(err){alert('No se pudo generar el certificado: '+err.message)}
+ }catch(err){alert('No se pudo generar el certificado con el escudo oficial: '+err.message+' No se descargará un certificado con un emblema sustituto.')}
 };
 const mcIds=['grado','area','periodo','fuente','contenido','competencia','dba','evidencias','barreras','dua','ajustes','evaluacion','reto'];function mcData(){return Object.fromEntries(mcIds.map(id=>[id,document.getElementById('mc-'+id).value]))}try{const prev=JSON.parse(localStorage.getItem('ldv27-mision')||'{}');mcIds.forEach(id=>document.getElementById('mc-'+id).value=prev[id]||'')}catch(e){}document.querySelector('#mc-save').onclick=()=>{try{localStorage.setItem('ldv27-mision',JSON.stringify(mcData()));document.querySelector('#mc-status').textContent='Misión guardada en este navegador.'}catch(e){document.querySelector('#mc-status').textContent='No fue posible guardar. Guarda una copia en PDF.'}};document.querySelector('#mc-download').onclick=()=>{const d=mcData();const labels={grado:'Grado o nivel',area:'Área o asignatura',periodo:'Período',fuente:'Fuente de la malla',contenido:'Contenido curricular',competencia:'Competencia o aprendizaje esperado',dba:'DBA y referencia',evidencias:'Evidencias de aprendizaje',barreras:'Barreras para el aprendizaje',dua:'Orientaciones docentes para el DUA (opcional)',ajustes:'Orientaciones sobre ajustes y apoyos (opcional)',evaluacion:'Orientaciones sobre evaluación inclusiva (opcional)',reto:'Reto de transformación pedagógica'};printPDF('Mi misión curricular',mcIds.map(id=>[labels[id],['dua','ajustes','evaluacion'].includes(id)&&!d[id]?'Propuesta a desarrollar con Copilot':d[id]]))};const peerOptions=['Lo aprueba.','Lo aprueba con cambios.','No lo aprueba.'];
 
