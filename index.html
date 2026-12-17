@@ -234,56 +234,66 @@ document.querySelector('#certificate').onclick=async()=>{
    img.onerror=()=>reject(new Error('No fue posible cargar el escudo institucional.'));img.src=logoSrc;
   });
   const pdf=new PDF({orientation:'landscape',unit:'mm',format:'a4'}),w=297,h=210;
-  const navy=[13,39,88],blue=[18,102,191],gold=[219,167,43],ink=[13,29,67];
-  // Diseño horizontal institucional: papel claro, esquinas azules, bordes dorados.
-  pdf.setFillColor(249,252,255);pdf.rect(0,0,w,h,'F');
-  pdf.setFillColor(...navy);pdf.triangle(0,0,116,0,0,38,'F');pdf.triangle(w,h,w-92,h,w,h-41,'F');
-  pdf.setFillColor(...blue);pdf.triangle(0,0,87,0,0,28,'F');pdf.triangle(w,h,w-64,h,w,h-28,'F');
-  pdf.setFillColor(231,241,252);pdf.triangle(0,155,0,h,98,h,'F');pdf.triangle(w,0,w-76,0,w,52,'F');
-  pdf.setDrawColor(...gold);pdf.setLineWidth(1.05);pdf.roundedRect(7,7,w-14,h-14,2,2,'S');
-  pdf.setDrawColor(231,196,115);pdf.setLineWidth(.3);pdf.roundedRect(10,10,w-20,h-20,1,1,'S');
-  // Escudo oficial en lugar del emblema de letras LDV.
-  pdf.setFillColor(255,255,255);pdf.circle(39,33,19,'F');
-  pdf.addImage(officialLogo,'PNG',20,14,38,38);
-  pdf.setTextColor(...ink);pdf.setFontSize(17);pdf.text('Colegio Bilingüe',w/2,25,{align:'center'});
-  pdf.text('Leonardo Da Vinci',w/2,34,{align:'center'});
-  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.text('Otorga el presente',w/2,45,{align:'center'});
-  pdf.setFillColor(251,219,127);pdf.roundedRect(65,49,167,18,5,5,'F');
-  pdf.setDrawColor(...gold);pdf.setLineWidth(.55);pdf.roundedRect(65,49,167,18,5,5,'S');
-  pdf.setTextColor(...ink);pdf.setFont('times','bold');pdf.setFontSize(24);pdf.text('CERTIFICADO',w/2,62,{align:'center'});
-  pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.text('de Participación',w/2,76,{align:'center'});
-  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.text('a:',w/2,85,{align:'center'});
+  const navy=[12,39,87],gold=[211,158,43],ink=[10,34,77];
+  const txt=(value,x,y,size=12,opts={})=>{pdf.setFont(opts.font||'helvetica',opts.bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...(opts.color||ink));pdf.text(value,x,y,{align:opts.align||'center',maxWidth:opts.maxWidth||270})};
+  // Fondo inspirado en la maqueta aprobada: curvas azul marino, doble filete dorado y papel blanco.
+  pdf.setFillColor(253,254,255);pdf.rect(0,0,w,h,'F');
+  pdf.setFillColor(8,48,104);pdf.triangle(0,0,127,0,0,56,'F');
+  pdf.setFillColor(20,109,185);pdf.triangle(0,0,82,0,0,38,'F');
+  pdf.setFillColor(228,176,58);pdf.triangle(0,0,111,0,0,12,'F');
+  pdf.setFillColor(8,48,104);pdf.triangle(0,h,150,h,0,179,'F');
+  pdf.setFillColor(24,107,177);pdf.triangle(0,h,95,h,0,193,'F');
+  pdf.setFillColor(8,48,104);pdf.triangle(w,h,w-130,h,w,146,'F');
+  pdf.setFillColor(22,106,181);pdf.triangle(w,h,w-79,h,w,174,'F');
+  pdf.setFillColor(229,180,65);pdf.triangle(w,h,w-105,h,w,197,'F');
+  pdf.setDrawColor(...gold);pdf.setLineWidth(.8);pdf.roundedRect(6,5,w-12,h-10,3,3,'S');
+  pdf.setDrawColor(238,204,126);pdf.setLineWidth(.25);pdf.roundedRect(9,8,w-18,h-16,2,2,'S');
+  // Escudo oficial proporcionado: se inserta la imagen, no un logotipo inventado.
+  pdf.setFillColor(255,255,255);pdf.circle(39,31,21,'F');
+  pdf.addImage(officialLogo,'PNG',18,10,42,42);
+  txt('Colegio Bilingüe',w/2,20,18,{font:'times',bold:true});
+  txt('Leonardo Da Vinci',w/2,30,18,{font:'times',bold:true});
+  pdf.setDrawColor(...gold);pdf.setLineWidth(.5);pdf.line(101,36,196,36);
+  // Medallón decorativo sin apariencia de firma o sello de autenticación.
+  pdf.setFillColor(234,185,72);pdf.circle(263,29,19,'F');
+  pdf.setFillColor(11,47,103);pdf.circle(263,29,16.7,'F');
+  pdf.setDrawColor(255,220,134);pdf.setLineWidth(.7);pdf.circle(263,29,14.8,'S');
+  txt('Workshop de',263,24,8.5,{bold:true,color:[255,255,255]});
+  txt('Innovación',263,29,9,{bold:true,color:[255,255,255]});
+  txt('Pedagógica',263,34,9,{bold:true,color:[255,255,255]});
+  txt('LDV',263,39,9,{bold:true,color:[255,255,255]});
+  txt('Certificado de Participación',w/2,55,25,{font:'times',bold:true});
+  txt('Otorgado a',w/2,67,12);
   pdf.setFont('times','bolditalic');pdf.setTextColor(...ink);
-  let fs=23;pdf.setFontSize(fs);while(fs>13&&pdf.getTextWidth(name)>210){fs--;pdf.setFontSize(fs)}
-  pdf.text(name,w/2,100,{align:'center'});
-  pdf.setDrawColor(...gold);pdf.setLineWidth(.65);pdf.line(54,105,243,105);
-  pdf.setFont('helvetica','normal');pdf.setFontSize(10.5);pdf.text('Por haber completado las actividades y evidencias de los seis módulos del',w/2,115,{align:'center'});
-  pdf.setFont('helvetica','bold');pdf.setFontSize(15);pdf.text('Workshop de Innovación Pedagógica LDV 2027',w/2,125,{align:'center'});
-  pdf.setFont('helvetica','normal');pdf.setFontSize(9.2);
-  pdf.text('Formación en innovación, inteligencia artificial, metodologías activas,',w/2,133,{align:'center'});
-  pdf.text('inclusión y evaluación formativa.',w/2,138,{align:'center'});
-  // Las seis insignias reales obtenidas por el docente.
+  let fs=26;pdf.setFontSize(fs);while(fs>15&&pdf.getTextWidth(name)>230){fs--;pdf.setFontSize(fs)}
+  pdf.text(name,w/2,86,{align:'center'});
+  pdf.setDrawColor(...gold);pdf.setLineWidth(.7);pdf.line(48,92,249,92);
+  txt('Por haber completado satisfactoriamente la Ruta de Aprendizaje del',w/2,104,11);
+  txt('Workshop de Innovación Pedagógica LDV 2027',w/2,114,15,{bold:true});
+  txt('Fortaleciendo sus competencias en diseño pedagógico con inteligencia artificial,',w/2,123,10);
+  txt('metodologías activas, inclusión y evaluación formativa.',w/2,129,10);
   const badges=[
-   ['Pensador','crítico',[112,51,167],'PC'],
-   ['Explorador','IA',[28,110,195],'IA'],
-   ['Curador','digital',[28,145,94],'CD'],
-   ['Diseñador','pedagógico',[230,127,30],'DP'],
-   ['Guía del','aprendizaje',[202,61,127],'GA'],
-   ['Evaluador','innovador',[99,61,154],'EI']
+   ['Pensador','crítico',[109,54,161],'PC'],
+   ['Explorador','IA',[23,106,184],'IA'],
+   ['Curador','digital',[30,143,91],'CD'],
+   ['Diseñador','pedagógico',[222,120,28],'DP'],
+   ['Guía del','aprendizaje',[194,55,116],'GA'],
+   ['Evaluador','innovador',[96,57,153],'EI']
   ];
   badges.forEach((badge,i)=>{
-   const x=52+i*38.6,y=159,c=badge[2],r=14.5;
-   pdf.setFillColor(...c);pdf.setDrawColor(...gold);pdf.setLineWidth(.7);
+   const x=51+i*39,y=151,c=badge[2],r=16.8;
+   pdf.setFillColor(...c);pdf.setDrawColor(...gold);pdf.setLineWidth(.9);
    const pts=[];for(let j=0;j<6;j++){const t=Math.PI/3*j-Math.PI/6;pts.push([x+r*Math.cos(t),y+r*Math.sin(t)])}
    for(let j=1;j<5;j++)pdf.triangle(pts[0][0],pts[0][1],pts[j][0],pts[j][1],pts[j+1][0],pts[j+1][1],'F');
    for(let j=0;j<6;j++)pdf.line(pts[j][0],pts[j][1],pts[(j+1)%6][0],pts[(j+1)%6][1]);
-   pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.text(badge[3],x,y-3,{align:'center'});
-   pdf.setFontSize(7.3);pdf.text(badge[0],x,y+3.3,{align:'center'});pdf.text(badge[1],x,y+7.5,{align:'center'});
+   txt(badge[3],x,y-4,11,{bold:true,color:[255,255,255]});
+   txt(badge[0],x,y+3,7.8,{bold:true,color:[255,255,255]});
+   txt(badge[1],x,y+8,7.8,{bold:true,color:[255,255,255]});
   });
-  pdf.setTextColor(...ink);pdf.setFont('helvetica','normal');pdf.setFontSize(9.5);
-  pdf.text('Fecha de emisión: '+new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'}),w/2,185,{align:'center'});
-  pdf.setTextColor(81,94,112);pdf.setFontSize(6.8);
-  pdf.text('Colegio Bilingüe Leonardo Da Vinci · Workshop de Innovación Pedagógica LDV 2027',w/2,194,{align:'center'});
+  // Laureles geométricos discretos.
+  [24,273].forEach((cx,side)=>{pdf.setDrawColor(...gold);pdf.setLineWidth(.65);pdf.line(cx,170,cx+(side?-7:7),143);for(let j=0;j<4;j++){const yy=147+j*6;pdf.setFillColor(...gold);pdf.ellipse(cx+(side?-3:3),yy,2.5,1.3,'F')}});
+  txt('Fecha de expedición: '+new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'}),w/2,181,10);
+  txt('Colegio Bilingüe Leonardo Da Vinci · Workshop de Innovación Pedagógica',w/2,190,8,{color:[79,97,124]});
   pdf.save('Participacion_Workshop_LDV_2027.pdf');
  }catch(err){alert('No se pudo generar el certificado con el escudo oficial: '+err.message+' No se descargará un certificado con un emblema sustituto.')}
 };
